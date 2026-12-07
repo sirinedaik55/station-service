@@ -46,13 +46,18 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+End-to-end tests are implemented with [Cypress](https://www.cypress.io/) under `cypress/e2e/` and use `cy.intercept` API mocks (`cypress/support/commands.ts`), so no running backend is required.
 
 ```bash
-ng e2e
-```
+# Start Angular dev server and run all Cypress specs headlessly
+npm run e2e
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+# Open the interactive Cypress Test Runner (requires `npm start` running separately)
+npm run cy:open
+
+# Run Cypress headlessly against an already-running dev server on port 4200
+npm run cy:run
+```
 
 ## Additional Resources
 

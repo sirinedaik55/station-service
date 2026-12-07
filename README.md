@@ -17,6 +17,7 @@
 ![Flyway](https://img.shields.io/badge/Flyway-Migrations-CC0200?logo=flyway&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![OpenAPI](https://img.shields.io/badge/OpenAPI_3-Swagger_UI-85EA2D?logo=swagger&logoColor=black)
+![Cypress](https://img.shields.io/badge/Cypress-E2E_Tests-17202C?logo=cypress&logoColor=white)
 
 > **Plateforme d'entreprise de gestion opérationnelle, financière et logistique pour réseaux de stations-service multi-marques.**  
 > Conçue selon les standards d'ingénierie logicielle Senior : **Interface "Command & Operations Shell" haute densité (sans templates IA génériques), Tableau de bord décisionnel temps réel, API REST OpenAPI 3, Cache Redis résilient, Architecture événementielle asynchrone RabbitMQ (télémétrie IoT cuves), Job de nuit Spring Batch, Observabilité Prometheus/Grafana, Qualité de code SonarQube / JaCoCo, et Déploiement automatisé Docker & Kubernetes.**
@@ -170,7 +171,28 @@ kubectl get all -n station-system
 
 - **Jenkins Declarative Pipeline :** Fichier [`Jenkinsfile`](Jenkinsfile) en 7 étapes :
   `Checkout` ➔ `Build & Unit Tests` ➔ `Code Coverage (JaCoCo)` ➔ `SonarQube Quality Gate` ➔ `Docker Images Build` ➔ `Security Scan` ➔ `Deploy to Staging/K8s`.
-- **GitHub Actions :** Workflow automatisé sous [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **GitHub Actions :** Workflow automatisé sous [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (build & tests backend Spring Boot + build Angular & tests E2E Cypress).
+
+---
+
+## 🧪 Tests End-to-End Frontend (Cypress)
+
+Le frontend intègre une suite de **11 tests E2E Cypress** répartis sur 5 fichiers dans `frontend/cypress/e2e/` (navigation & cockpit, compteurs piste & jaugeage cuves, baie services & caisse, clients B2B & facturation, livraisons & configuration matériel).
+
+Les appels vers `/api/v1/**` sont interceptés de façon déterministe via `cy.intercept` (`cy.setupStationApi()`), ce qui permet d'exécuter toute la suite **sans démarrer le backend** :
+
+```bash
+cd frontend
+
+# Lancer automatiquement le serveur Angular (127.0.0.1:4200) et exécuter tous les tests en mode headless
+npm run e2e
+
+# Ou ouvrir l'interface interactive Cypress (avec `npm start` lancé dans un autre terminal)
+npm run cy:open
+
+# Ou exécuter Cypress directement si le serveur Angular tourne déjà sur le port 4200
+npm run cy:run
+```
 
 ---
 
@@ -189,8 +211,9 @@ kubectl get all -n station-system
 - **Qualité & Tests :** JUnit 5, Mockito, AssertJ, Testcontainers PostgreSQL 17, JaCoCo
 
 ### Frontend
-- **Framework :** Angular 18 (Standalone Components, Signals réactifs)
+- **Framework :** Angular (Standalone Components, Signals réactifs)
 - **Design System :** Tailwind CSS 3, Command & Operations Shell, Icons SVG au trait, Dark/Light Mode
+- **Tests E2E :** Cypress (`cypress/e2e/*.cy.ts`, `start-server-and-test`, mocks `cy.intercept`)
 - **Serveur Web :** Nginx Alpine optimisé avec fallback SPA
 
 ### DevOps & Cloud
@@ -235,8 +258,12 @@ station-service/
 ├── frontend/
 │   ├── Dockerfile                # Multi-stage Dockerfile (Nginx Alpine)
 │   ├── nginx.conf                # Configuration Nginx SPA fallback
+│   ├── cypress.config.ts         # Configuration Cypress E2E
+│   ├── cypress/
+│   │   ├── e2e/                  # 5 suites de tests E2E (11 scénarios métier)
+│   │   └── support/              # Commandes personnalisées & mocks API (cy.intercept)
 │   └── src/
-│       ├── app/                  # Composants Angular 18 Standalone & Signals
+│       ├── app/                  # Composants Angular Standalone & Signals
 │       └── styles.scss           # Design system épuré & Tailwind
 ├── grafana/                      # Provisioning des dashboards Grafana
 ├── docker-compose.yml            # Orchestration complète 7 services
@@ -251,14 +278,15 @@ station-service/
 
 ```text
 Projet : PETROFLOW 360 - Plateforme ERP & OS Multi-Réseaux pour Stations-Service
-Stack : Spring Boot 3.3, Angular 18, Java 21, PostgreSQL 17, Redis, RabbitMQ, Docker, Kubernetes, Jenkins, SonarQube.
+Stack : Spring Boot 3.3, Angular, Java 21, PostgreSQL 17, Redis, RabbitMQ, Cypress, Docker, Kubernetes, Jenkins, SonarQube.
 Réalisations Clés :
 - Développement de l'API REST Core sous Spring Boot 3 et Java 21 (14 contrôleurs documentés OpenAPI 3).
 - Implémentation du rapprochement multi-modes de règlements (Espèces, Bons B2B, TPE, Chèques) et téléjaugeage physique avec coulage admissible.
 - Architecture événementielle asynchrone (RabbitMQ) pour la télémétrie IoT des sondes de cuves et alertes critiques.
 - Job nocturne Spring Batch de réconciliation comptable et facturation groupée B2B avec timbre fiscal légal (1.000 DT).
 - Stratégie de cache distribué Redis avec invalidation intelligente (@Cacheable, @CacheEvict).
-- Interface opérateur Angular 18 Standalone réactive avec Tailwind CSS et ruban opérationnel de shift en direct.
+- Interface opérateur Angular Standalone réactive avec Tailwind CSS et ruban opérationnel de shift en direct.
+- Suite de tests End-to-End Cypress couvrant les parcours critiques (piste, cuves, caisse, B2B, livraisons) exécutée en CI.
 - Observabilité complète (Micrometer, Prometheus, dashboards Grafana personnalisés).
 - Pipeline CI/CD Jenkins & GitHub Actions avec couverture de code JaCoCo et Quality Gate SonarQube.
 - Conteneurisation Docker multi-stage et manifestes de déploiement Kubernetes (K8s).
