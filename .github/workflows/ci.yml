@@ -80,6 +80,10 @@ jobs:
         working-directory: ./frontend
         run: npm run build -- --configuration production
 
+      - name: Run Cypress E2E Tests
+        working-directory: ./frontend
+        run: npm run e2e
+
       - name: Upload Frontend Artifact
         uses: actions/upload-artifact@v4
         with:

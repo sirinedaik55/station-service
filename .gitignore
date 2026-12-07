@@ -31,6 +31,8 @@ frontend/dist/
 frontend/.angular/
 frontend/coverage/
 frontend/.cache/
+frontend/cypress/screenshots/
+frontend/cypress/videos/
 
 # npm
 npm-debug.log*
